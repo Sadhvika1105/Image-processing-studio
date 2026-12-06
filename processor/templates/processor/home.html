@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processing Studio</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f6fb; color: #1f2937; }
+        header { background: #182b49; color: white; padding: 28px 7%; }
+        header h1 { margin: 0 0 8px; }
+        header p { margin: 0; color: #dbeafe; }
+        main { width: min(1100px, 92%); margin: 28px auto; }
+        .panel { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 5px 20px #17255412; margin-bottom: 24px; }
+        label { display: block; font-weight: bold; margin: 14px 0 8px; }
+        input, select { padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; width: 100%; background: white; }
+        button { margin-top: 18px; padding: 12px 22px; background: #2563eb; border: 0; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; }
+        .meta { color: #475569; margin-top: 12px; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+        .result { background: white; padding: 12px; border-radius: 12px; box-shadow: 0 3px 14px #17255410; }
+        .result h3 { font-size: 16px; margin: 4px 0 10px; }
+        .result img { width: 100%; height: 210px; object-fit: contain; background: #eef2f7; border-radius: 8px; }
+        .download { display: inline-block; margin-top: 8px; color: #1d4ed8; }
+        footer { text-align: center; color: #64748b; padding: 20px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Image Processing Studio</h1>
+    <p>Upload an image and apply computer vision operations using Django + OpenCV.</p>
+</header>
+<main>
+    <section class="panel">
+        <h2>Upload your image</h2>
+        <form action="{% url 'process_image' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="image">Choose image</label>
+            <input id="image" type="file" name="image" accept="image/*" required>
+            <label for="operation">Select processing category</label>
+            <select id="operation" name="operation">
+                <option value="all">All operations</option>
+                <option value="color">RGB, Grayscale and HSV</option>
+                <option value="geometry">Resize, Crop, Rotate and Flip</option>
+                <option value="filters">Blur, Threshold, Edges and Contours</option>
+            </select>
+            <button type="submit">Process Image</button>
+        </form>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if filename %}
+            <p class="meta"><strong>File:</strong> {{ filename }} &nbsp; | &nbsp; <strong>Original dimensions:</strong> {{ dimensions }}</p>
+        {% endif %}
+    </section>
+
+    {% if results %}
+    <section class="panel">
+        <h2>Processed results</h2>
+        <div class="gallery">
+            {% for item in results %}
+            <article class="result">
+                <h3>{{ item.title }}</h3>
+                <img src="{{ item.url }}" alt="{{ item.title }}">
+                <a class="download" href="{{ item.url }}" download>Download image</a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</main>
+<footer>Mini Project · Django Frontend + OpenCV Backend</footer>
+</body>
+</html>
